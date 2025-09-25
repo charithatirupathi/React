@@ -1,0 +1,91 @@
+
+
+import { createContext, useState } from "react";
+
+export const UserContext = createContext();
+
+export const UserProvider = ({ children }) => {
+  const [username, setUsername] = useState("");
+
+  return (
+    <UserContext.Provider value={{ username, setUsername }}>
+      {children}
+    </UserContext.Provider>
+  );
+};
+
+
+Login.jsx
+
+import { useState, useContext } from "react";
+import { UserContext } from "./UserContext";
+
+export default function Login() {
+  const [input, setInput] = useState("");
+  const { setUsername } = useContext(UserContext);
+
+  const handleLogin = () => {
+    if (input.trim() !== "") {
+      setUsername(input);
+    }
+  };
+
+  return (
+    <div>
+      <h2>Login</h2>
+      <input
+        type="text"
+        placeholder="Enter username"
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+      />
+      <button onClick={handleLogin}>Login</button>
+    </div>
+  );
+}
+
+
+Dashboard.jsx
+
+import { useContext, useEffect } from "react";
+import { UserContext } from "./UserContext";
+
+export default function Dashboard() {
+  const { username } = useContext(UserContext);
+
+  useEffect(() => {
+    console.log("Dashboard Loaded");
+  }, []);
+
+  return (
+    <div>
+      <h2>Dashboard</h2>
+      <p>Welcome, {username}!</p>
+    </div>
+  );
+}
+
+App.jsx
+
+import { useState } from 'react'
+import reactLogo from './assets/react.svg'
+import viteLogo from '/vite.svg'
+import './App.css'
+
+import { useContext } from "react";
+import { UserProvider, UserContext } from "./UserContext";
+import Login from "./Login";
+import Dashboard from "./Dashboard";
+
+function AppContent() {
+  const { username } = useContext(UserContext);
+  return username ? <Dashboard /> : <Login />;
+}
+
+export default function App() {
+  return (
+    <UserProvider>
+      <AppContent />
+    </UserProvider>
+  );
+}
